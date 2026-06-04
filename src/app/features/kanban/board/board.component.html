@@ -1,0 +1,89 @@
+<div class="h-full w-full overflow-x-auto overflow-y-auto bg-light-grey dark:bg-very-dark-grey p-4 md:p-6 transition-colors duration-150 select-none">
+  @if (!boardService.selectedBoard()) {
+    <!-- Empty State: No Board -->
+    <div class="flex flex-col items-center justify-center h-full text-center max-w-md mx-auto space-y-6">
+      <h2 class="text-medium-grey font-bold text-lg md:text-xl">
+        Select a board or create a new one to get started.
+      </h2>
+    </div>
+  } @else if (boardService.selectedBoard()!.columns.length === 0) {
+    <!-- Empty State: Empty Board (No Columns) -->
+    <div class="flex flex-col items-center justify-center h-full text-center max-w-md mx-auto space-y-6">
+      <h2 class="text-medium-grey font-bold text-lg md:text-xl">
+        This board is empty. Create a new column to get started.
+      </h2>
+      <button 
+        (click)="onEditBoardClick()"
+        class="bg-main-purple hover:bg-main-purple-hover text-white font-bold rounded-full py-3.5 px-6 text-base transition-colors duration-150 cursor-pointer shadow-md shadow-main-purple/20"
+      >
+        + Add New Column
+      </button>
+    </div>
+  } @else {
+    <!-- Kanban Canvas Columns Flex Row -->
+    <div class="flex gap-6 h-full items-start">
+      
+      <!-- Columns Loop -->
+      @for (col of boardService.selectedBoard()!.columns; track col.name; let cIdx = $index) {
+        <div class="w-[280px] shrink-0 flex flex-col gap-6 pb-12">
+          
+          <!-- Column Header -->
+          <div class="flex items-center gap-3 shrink-0">
+            <!-- Colored Dot -->
+            <span class="w-3 h-3 rounded-full shrink-0" [class]="getColumnDotColor(cIdx)"></span>
+            <!-- Name & Count -->
+            <h3 class="text-xs uppercase font-bold tracking-[2.4px] text-medium-grey truncate">
+              {{ col.name }} ({{ col.tasks ? col.tasks.length : 0 }})
+            </h3>
+          </div>
+
+          <!-- Dropzone and Task Cards List -->
+          <div 
+            appDragHighlight
+            (dragover)="onDragOver($event)" 
+            (drop)="onDrop($event, col.name)"
+            class="flex flex-col gap-5 min-h-[calc(100vh-250px)] rounded-lg transition-colors duration-150"
+          >
+            <!-- Loop through Tasks in Column -->
+            @for (task of col.tasks; track task.title; let tIdx = $index) {
+              <!-- Draggable Card -->
+              <div 
+                draggable="true" 
+                (dragstart)="onDragStart($event, task, col.name, tIdx)"
+                (dragover)="onDragOver($event)"
+                (drop)="onDrop($event, col.name, tIdx)"
+                (click)="onTaskClick(task, col.name)"
+                class="bg-white dark:bg-dark-grey px-4 py-6 rounded-lg shadow-sm hover:shadow-md cursor-grab active:cursor-grabbing border border-transparent hover:border-main-purple dark:hover:border-main-purple-hover transition-all duration-150 group text-left"
+              >
+                <!-- Task Title -->
+                <h4 class="text-black dark:text-white font-bold group-hover:text-main-purple dark:group-hover:text-main-purple-hover transition-colors duration-150 text-base leading-snug line-clamp-3">
+                  {{ task.title }}
+                </h4>
+                <!-- Subtasks Completed / Total Summary -->
+                <p class="text-xs font-bold text-medium-grey mt-2">
+                  {{ task | subtaskSummary }}
+                </p>
+              </div>
+            } @empty {
+              <!-- Visual drop outline when column is empty -->
+              <div class="flex-1 border-2 border-dashed border-medium-grey/10 rounded-lg h-full min-h-[150px]"></div>
+            }
+          </div>
+
+        </div>
+      }
+
+      <!-- "+ New Column" Empty Call-To-Action Card -->
+      <button 
+        (click)="onEditBoardClick()"
+        class="w-[280px] shrink-0 h-[calc(100vh-220px)] min-h-[400px] mt-[38px] rounded-lg bg-gradient-to-b from-lines-light/40 to-lines-light/10 dark:from-lines-dark/20 dark:to-lines-dark/2 border-2 border-dashed border-lines-light dark:border-lines-dark flex items-center justify-center group cursor-pointer transition-all duration-200 focus:outline-none"
+        aria-label="Add new column"
+      >
+        <span class="text-medium-grey font-bold text-xl md:text-2xl group-hover:text-main-purple transition-colors duration-150">
+          + New Column
+        </span>
+      </button>
+
+    </div>
+  }
+</div>

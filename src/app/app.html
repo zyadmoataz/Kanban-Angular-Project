@@ -1,0 +1,335 @@
+<div class="h-screen w-screen flex overflow-hidden bg-light-grey dark:bg-very-dark-grey transition-colors duration-150">
+
+  <!-- Collapsible Desktop Sidebar (visible on tablet/desktop) -->
+  @if (!sidebarHidden()) {
+  <app-sidebar [sidebarHidden]="sidebarHidden()" (toggleSidebar)="sidebarHidden.set(true)"
+    (openCreateBoardModal)="openAddBoardModal()" class="hidden md:block shrink-0 h-full"></app-sidebar>
+  }
+
+  <!-- Main Workstation Layout Shell -->
+  <div class="flex-1 flex flex-col min-w-0 h-full">
+
+    <!-- Top Nav Header -->
+    <app-header [sidebarHidden]="sidebarHidden()" [mobileSidebarOpen]="mobileSidebarOpen()"
+      (openAddTaskModal)="openAddTaskModal()" (editBoard)="openEditBoardModal()"
+      (deleteBoard)="openDeleteBoardConfirmation()"
+      (toggleMobileSidebar)="mobileSidebarOpen.update(open => !open)"></app-header>
+
+    <!-- Kanban Columns Viewport Canvas -->
+    <div class="flex-1 min-h-0 relative">
+      <app-board (openTaskDetails)="onOpenTaskDetails($event)" (editBoard)="openEditBoardModal()"
+        class="block h-full w-full"></app-board>
+
+      <!-- Float Show Sidebar Trigger Button (visible only when sidebar is hidden) -->
+      @if (sidebarHidden()) {
+      <button (click)="sidebarHidden.set(false)"
+        class="hidden md:flex items-center justify-center bg-main-purple hover:bg-main-purple-hover w-14 h-12 rounded-r-full absolute bottom-8 left-0 transition-all duration-150 shadow-md cursor-pointer focus:outline-none group z-30"
+        aria-label="Show sidebar">
+        <img src="assets/icon-show-sidebar.svg" alt="Show sidebar icon"
+          class="w-4 h-4 group-hover:scale-110 transition-transform">
+      </button>
+      }
+    </div>
+
+  </div>
+</div>
+
+<!--            MOBILE SIDEBAR BOARD NAV          -->
+@if (mobileSidebarOpen()) {
+<div class="fixed inset-0 z-40 bg-black/50 md:hidden transition-opacity duration-200"
+  (click)="mobileSidebarOpen.set(false)">
+  <!-- Floating Navigation Menu -->
+  <div
+    class="w-[260px] mx-auto mt-24 bg-white dark:bg-dark-grey rounded-lg shadow-xl py-4 flex flex-col max-h-[70vh] overflow-y-auto border border-lines-light dark:border-lines-dark animate-in fade-in zoom-in-95 duration-150"
+    (click)="$event.stopPropagation()">
+    <div class="px-6 mb-3">
+      <h2 class="text-xs uppercase tracking-[2.4px] font-bold text-medium-grey">
+        All Boards ({{ boardService.boards().length }})
+      </h2>
+    </div>
+
+    <div class="pr-6 space-y-1">
+      @for (board of boardService.boards(); track $index) {
+      <button (click)="boardService.selectBoard($index); mobileSidebarOpen.set(false)"
+        class="w-full flex items-center gap-4 py-3.5 px-6 rounded-r-full font-bold transition-all duration-150 text-left cursor-pointer"
+        [class.bg-main-purple]="boardService.selectedBoardIndex() === $index"
+        [class.text-white]="boardService.selectedBoardIndex() === $index"
+        [class.text-medium-grey]="boardService.selectedBoardIndex() !== $index"
+        [class.hover:bg-main-purple/10]="boardService.selectedBoardIndex() !== $index"
+        [class.hover:text-main-purple]="boardService.selectedBoardIndex() !== $index">
+        <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+          <path
+            d="M0 2.889A2.889 2.889 0 0 1 2.889 0H13.11A2.889 2.889 0 0 1 16 2.889V13.11A2.888 2.888 0 0 1 13.111 16H2.89A2.889 2.889 0 0 1 0 13.111V2.89Zm1.333 5.333v4.889c0 .86.697 1.556 1.556 1.556h1.778V8.222H1.333Zm6.222 0v6.444h1.778V8.222H7.556Zm6.222 0h-3.556v6.444h2c.86 0 1.556-.697 1.556-1.556V8.222ZM1.333 2.889v4H5V1.333H2.889c-.86 0-1.556.697-1.556 1.556Zm6.222-1.556V6.89H11.11V1.333H7.556ZM14.667 2.89c0-.86-.697-1.556-1.556-1.556h-.667V6.89h2.223v-4Z"
+            [attr.fill]="boardService.selectedBoardIndex() === $index ? '#FFFFFF' : '#828FA3'" />
+        </svg>
+        <span class="truncate text-base">{{ board.name }}</span>
+      </button>
+      }
+
+      <button (click)="openAddBoardModal(); mobileSidebarOpen.set(false)"
+        class="w-full flex items-center gap-4 py-3.5 px-6 rounded-r-full font-bold text-main-purple hover:bg-main-purple/10 transition-all duration-150 text-left cursor-pointer">
+        <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+          <path
+            d="M0 2.889A2.889 2.889 0 0 1 2.889 0H13.11A2.889 2.889 0 0 1 16 2.889V13.11A2.888 2.888 0 0 1 13.111 16H2.89A2.889 2.889 0 0 1 0 13.111V2.89Zm1.333 5.333v4.889c0 .86.697 1.556 1.556 1.556h1.778V8.222H1.333Zm6.222 0v6.444h1.778V8.222H7.556Zm6.222 0h-3.556v6.444h2c.86 0 1.556-.697 1.556-1.556V8.222ZM1.333 2.889v4H5V1.333H2.889c-.86 0-1.556.697-1.556 1.556Zm6.222-1.556V6.89H11.11V1.333H7.556ZM14.667 2.89c0-.86-.697-1.556-1.556-1.556h-.667V6.89h2.223v-4Z"
+            fill="#635FC7" />
+        </svg>
+        <span class="text-base">+ Create New Board</span>
+      </button>
+    </div>
+
+    <!-- Mobile Theme Toggle -->
+    <div class="px-6 mt-4">
+      <div class="flex items-center justify-center gap-6 py-3.5 bg-light-grey dark:bg-very-dark-grey rounded-lg">
+        <img src="assets/icon-light-theme.svg" alt="Light theme" class="w-4 h-4">
+        <button (click)="themeService.toggleTheme()"
+          class="w-10 h-5 bg-main-purple rounded-full p-1 relative flex items-center cursor-pointer transition-colors">
+          <div class="bg-white w-3.5 h-3.5 rounded-full absolute transition-all duration-200"
+            [style.left]="themeService.isDarkMode() ? 'calc(100% - 18px)' : '4px'"></div>
+        </button>
+        <img src="assets/icon-dark-theme.svg" alt="Dark theme" class="w-4 h-4">
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+<!--            MODAL: TASK DETAILS OVERLAY       -->
+@if (isTaskDetailsModalOpen() && activeTask()) {
+<app-modal (close)="isTaskDetailsModalOpen.set(false)">
+  <!-- Header with Dropdown Actions -->
+  <div class="flex items-start justify-between gap-4 mb-6">
+    <h3 class="text-lg md:text-xl font-bold text-black dark:text-white leading-tight">
+      {{ activeTask()!.title }}
+    </h3>
+    <app-dropdown editText="Edit Task" deleteText="Delete Task" (edit)="openEditTaskModal()"
+      (delete)="openDeleteTaskConfirmation()" triggerClass="-mt-1"></app-dropdown>
+  </div>
+
+  <!-- Task Description -->
+  <p class="text-sm font-medium text-medium-grey leading-relaxed mb-6">
+    {{ activeTask()!.description || 'No description provided.' }}
+  </p>
+
+  <!-- Subtasks Checklist -->
+  <div class="mb-6">
+    <h4 class="text-xs font-bold text-medium-grey uppercase tracking-wider mb-4">
+      Subtasks ({{ activeTask()! | subtaskSummary }})
+    </h4>
+    <div class="space-y-2 max-h-[200px] overflow-y-auto pr-1">
+      @for (sub of activeTask()!.subtasks; track $index) {
+      <label (click)="onSubtaskToggle($index)"
+        class="flex items-center gap-4 bg-light-grey dark:bg-very-dark-grey p-3 rounded-lg hover:bg-main-purple/10 dark:hover:bg-main-purple/20 transition-all duration-150 cursor-pointer select-none border border-transparent dark:border-transparent dark:hover:border-lines-dark">
+        <!-- Checkbox Custom Input -->
+        <input type="checkbox" [checked]="sub.isCompleted"
+          class="rounded border-medium-grey/25 text-main-purple focus:ring-main-purple w-4 h-4 cursor-pointer accent-main-purple shrink-0"
+          (click)="$event.preventDefault()">
+        <!-- Subtask Title -->
+        <span class="text-sm font-bold leading-normal transition-all" [class.line-through]="sub.isCompleted"
+          [class.text-medium-grey]="sub.isCompleted" [class.text-black]="!sub.isCompleted"
+          [class.dark:text-white]="!sub.isCompleted">
+          {{ sub.title }}
+        </span>
+      </label>
+      }
+    </div>
+  </div>
+
+  <!-- Current Status Column Select -->
+  <div>
+    <label class="block text-xs font-bold text-medium-grey uppercase tracking-wider mb-2">
+      Current Status
+    </label>
+    <select (change)="onTaskStatusChange($event)" [value]="activeTaskColumnName()"
+      class="w-full bg-white dark:bg-dark-grey border border-medium-grey/25 dark:border-lines-dark rounded-md px-4 py-3 text-sm font-medium text-black dark:text-white focus:border-main-purple focus:ring-1 focus:ring-main-purple focus:outline-none cursor-pointer transition-colors">
+      @for (col of boardService.selectedBoard()?.columns; track col.name) {
+      <option [value]="col.name">{{ col.name }}</option>
+      }
+    </select>
+  </div>
+</app-modal>
+}
+
+<!--            MODAL: ADD/EDIT TASK FORM         -->
+@if (isAddTaskModalOpen()) {
+<app-modal (close)="isAddTaskModalOpen.set(false)">
+  <h3 class="text-lg md:text-xl font-bold text-black dark:text-white mb-6">
+    {{ isEditingTask() ? 'Edit Task' : 'Add New Task' }}
+  </h3>
+
+  <form [formGroup]="taskForm" (ngSubmit)="onTaskFormSubmit()" class="space-y-6">
+    <!-- Title Input -->
+    <div>
+      <label class="block text-xs font-bold text-medium-grey dark:text-white uppercase tracking-wider mb-2">
+        Title
+      </label>
+      <input type="text" formControlName="title" placeholder="e.g. Take coffee break"
+        class="w-full bg-white dark:bg-dark-grey border border-medium-grey/25 dark:border-lines-dark rounded px-4 py-2 text-sm text-black dark:text-white placeholder-medium-grey/35 focus:border-main-purple focus:outline-none transition-colors"
+        [class.border-red]="taskForm.get('title')?.touched && taskForm.get('title')?.invalid">
+      @if (taskForm.get('title')?.touched && taskForm.get('title')?.invalid) {
+      <span class="text-xs font-semibold text-red mt-1 block">Can't be empty</span>
+      }
+    </div>
+
+    <!-- Description Textarea -->
+    <div>
+      <label class="block text-xs font-bold text-medium-grey dark:text-white uppercase tracking-wider mb-2">
+        Description
+      </label>
+      <textarea formControlName="description" rows="3"
+        placeholder="e.g. It's always good to take a quick break. This 15 minute break will recharge the batteries a little."
+        class="w-full bg-white dark:bg-dark-grey border border-medium-grey/25 dark:border-lines-dark rounded px-4 py-2 text-sm text-black dark:text-white placeholder-medium-grey/35 focus:border-main-purple focus:outline-none transition-colors resize-none"></textarea>
+    </div>
+
+    <!-- Subtasks Dyn List -->
+    <div>
+      <label class="block text-xs font-bold text-medium-grey dark:text-white uppercase tracking-wider mb-2">
+        Subtasks
+      </label>
+      <div formArrayName="subtasks" class="space-y-3 max-h-[150px] overflow-y-auto mb-3 pr-1">
+        @for (subControl of taskSubtasks.controls; track $index) {
+        <div class="flex items-center gap-4">
+          <input type="text" [formControlName]="$index" placeholder="e.g. Make coffee"
+            class="flex-1 bg-white dark:bg-dark-grey border border-medium-grey/25 dark:border-lines-dark rounded px-4 py-2 text-sm text-black dark:text-white placeholder-medium-grey/35 focus:border-main-purple focus:outline-none transition-colors"
+            [class.border-red]="subControl.touched && subControl.invalid">
+          <button type="button" (click)="removeTaskSubtaskControl($index)"
+            class="shrink-0 p-1 hover:bg-red/5 dark:hover:bg-red/10 rounded cursor-pointer transition-colors"
+            aria-label="Remove subtask">
+            <img src="assets/icon-cross.svg" alt="Remove item" class="w-3 h-3">
+          </button>
+        </div>
+        @if (subControl.touched && subControl.invalid) {
+        <span class="text-xs font-semibold text-red -mt-1 block">Can't be empty</span>
+        }
+        }
+      </div>
+      <button type="button" (click)="addTaskSubtaskControl()"
+        class="w-full py-2.5 bg-main-purple/10 hover:bg-main-purple/20 dark:bg-white dark:hover:bg-white/90 text-main-purple font-bold rounded-full text-sm transition-colors cursor-pointer">
+        + Add New Subtask
+      </button>
+    </div>
+
+    <!-- Status dropdown -->
+    <div>
+      <label class="block text-xs font-bold text-medium-grey dark:text-white uppercase tracking-wider mb-2">
+        Status
+      </label>
+      <select formControlName="status"
+        class="w-full bg-white dark:bg-dark-grey border border-medium-grey/25 dark:border-lines-dark rounded px-4 py-2 text-sm font-medium text-black dark:text-white focus:border-main-purple focus:outline-none cursor-pointer transition-colors">
+        @for (col of boardService.selectedBoard()?.columns; track col.name) {
+        <option [value]="col.name">{{ col.name }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Form Submit Trigger -->
+    <button type="submit"
+      class="w-full py-3.5 bg-main-purple hover:bg-main-purple-hover text-white font-bold rounded-full transition-colors text-sm cursor-pointer shadow-md shadow-main-purple/10">
+      {{ isEditingTask() ? 'Save Changes' : 'Create Task' }}
+    </button>
+  </form>
+</app-modal>
+}
+
+<!--            MODAL: ADD/EDIT BOARD FORM        -->
+@if (isBoardModalOpen()) {
+<app-modal (close)="isBoardModalOpen.set(false)">
+  <h3 class="text-lg md:text-xl font-bold text-black dark:text-white mb-6">
+    {{ isEditingBoard() ? 'Edit Board' : 'Add New Board' }}
+  </h3>
+
+  <form [formGroup]="boardForm" (ngSubmit)="onBoardFormSubmit()" class="space-y-6">
+    <!-- Board Name Input -->
+    <div>
+      <label class="block text-xs font-bold text-medium-grey dark:text-white uppercase tracking-wider mb-2">
+        Board Name
+      </label>
+      <input type="text" formControlName="name" placeholder="e.g. Web Design"
+        class="w-full bg-white dark:bg-dark-grey border border-medium-grey/25 dark:border-lines-dark rounded px-4 py-2 text-sm text-black dark:text-white placeholder-medium-grey/35 focus:border-main-purple focus:outline-none transition-colors"
+        [class.border-red]="boardForm.get('name')?.touched && boardForm.get('name')?.invalid">
+      @if (boardForm.get('name')?.touched && boardForm.get('name')?.invalid) {
+      <span class="text-xs font-semibold text-red mt-1 block">Can't be empty</span>
+      }
+    </div>
+
+    <!-- Columns dynamic FormArray -->
+    <div>
+      <label class="block text-xs font-bold text-medium-grey dark:text-white uppercase tracking-wider mb-2">
+        Board Columns
+      </label>
+      <div formArrayName="columns" class="space-y-3 max-h-[180px] overflow-y-auto mb-3 pr-1">
+        @for (colControl of boardColumns.controls; track $index) {
+        <div class="flex items-center gap-4">
+          <input type="text" [formControlName]="$index" placeholder="e.g. Todo"
+            class="flex-1 bg-white dark:bg-dark-grey border border-medium-grey/25 dark:border-lines-dark rounded px-4 py-2 text-sm text-black dark:text-white placeholder-medium-grey/35 focus:border-main-purple focus:outline-none transition-colors"
+            [class.border-red]="colControl.touched && colControl.invalid">
+          <button type="button" (click)="removeBoardColumnControl($index)"
+            class="shrink-0 p-1 hover:bg-red/5 dark:hover:bg-red/10 rounded cursor-pointer transition-colors"
+            aria-label="Remove column">
+            <img src="assets/icon-cross.svg" alt="Remove item" class="w-3 h-3">
+          </button>
+        </div>
+        @if (colControl.touched && colControl.invalid) {
+        <span class="text-xs font-semibold text-red -mt-1 block">Can't be empty</span>
+        }
+        }
+      </div>
+      <button type="button" (click)="addBoardColumnControl()"
+        class="w-full py-2.5 bg-main-purple/10 hover:bg-main-purple/20 dark:bg-white dark:hover:bg-white/90 text-main-purple font-bold rounded-full text-sm transition-colors cursor-pointer">
+        + Add New Column
+      </button>
+    </div>
+
+    <!-- Submit button -->
+    <button type="submit"
+      class="w-full py-3.5 bg-main-purple hover:bg-main-purple-hover text-white font-bold rounded-full transition-colors text-sm cursor-pointer shadow-md shadow-main-purple/10">
+      {{ isEditingBoard() ? 'Save Changes' : 'Create New Board' }}
+    </button>
+  </form>
+</app-modal>
+}
+
+<!--            MODAL: DELETE BOARD CONFIRM       -->
+@if (isDeleteBoardModalOpen()) {
+<app-modal (close)="isDeleteBoardModalOpen.set(false)">
+  <h3 class="text-lg md:text-xl font-bold text-red mb-6">
+    Delete this board?
+  </h3>
+  <p class="text-sm font-medium text-medium-grey leading-relaxed mb-6">
+    Are you sure you want to delete the '{{ boardService.selectedBoard()?.name }}' board? This action will remove all
+    columns and tasks and cannot be reversed.
+  </p>
+  <div class="flex flex-col sm:flex-row gap-4">
+    <button (click)="onDeleteBoardConfirm()"
+      class="flex-1 py-3 bg-red hover:bg-red-hover text-white font-bold rounded-full text-sm transition-colors cursor-pointer shadow-md shadow-red/10">
+      Delete
+    </button>
+    <button (click)="isDeleteBoardModalOpen.set(false)"
+      class="flex-1 py-3 bg-light-grey dark:bg-white dark:hover:bg-white/95 hover:bg-light-grey/80 text-main-purple font-bold rounded-full text-sm transition-colors cursor-pointer">
+      Cancel
+    </button>
+  </div>
+</app-modal>
+}
+
+<!--            MODAL: DELETE TASK CONFIRM        -->
+@if (isDeleteTaskModalOpen() && activeTask()) {
+<app-modal (close)="isDeleteTaskModalOpen.set(false)">
+  <h3 class="text-lg md:text-xl font-bold text-red mb-6">
+    Delete this task?
+  </h3>
+  <p class="text-sm font-medium text-medium-grey leading-relaxed mb-6">
+    Are you sure you want to delete the '{{ activeTask()!.title }}' task and its subtasks? This action cannot be
+    reversed.
+  </p>
+  <div class="flex flex-col sm:flex-row gap-4">
+    <button (click)="onDeleteTaskConfirm()"
+      class="flex-1 py-3 bg-red hover:bg-red-hover text-white font-bold rounded-full text-sm transition-colors cursor-pointer shadow-md shadow-red/10">
+      Delete
+    </button>
+    <button (click)="isDeleteTaskModalOpen.set(false)"
+      class="flex-1 py-3 bg-light-grey dark:bg-white dark:hover:bg-white/95 hover:bg-light-grey/80 text-main-purple font-bold rounded-full text-sm transition-colors cursor-pointer">
+      Cancel
+    </button>
+  </div>
+</app-modal>
+}

@@ -1,0 +1,91 @@
+<div class="h-full flex flex-col justify-between bg-white dark:bg-dark-grey border-r border-lines-light dark:border-lines-dark transition-all duration-200 w-[260px] md:w-[300px]">
+  <div class="flex flex-col flex-1 overflow-y-auto">
+    <!-- Header Logo -->
+    <div class="px-6 py-8 flex items-center">
+      @if (themeService.isDarkMode()) {
+        <img src="assets/logo-light.svg" alt="Kanban Logo" class="h-6">
+      } @else {
+        <img src="assets/logo-dark.svg" alt="Kanban Logo" class="h-6">
+      }
+    </div>
+
+    <!-- Board Count Title -->
+    <div class="px-6 mb-4">
+      <h2 class="text-xs uppercase tracking-[2.4px] font-bold text-medium-grey">
+        All Boards ({{ boardService.boards().length }})
+      </h2>
+    </div>
+
+    <!-- Boards List -->
+    <div class="pr-6 flex-1 space-y-1">
+      @for (board of boardService.boards(); track $index) {
+        <button 
+          (click)="selectBoard($index)"
+          class="w-full flex items-center gap-4 py-4 px-6 rounded-r-full font-bold transition-all duration-150 text-left cursor-pointer"
+          [class.bg-main-purple]="boardService.selectedBoardIndex() === $index"
+          [class.text-white]="boardService.selectedBoardIndex() === $index"
+          [class.text-medium-grey]="boardService.selectedBoardIndex() !== $index"
+          [class.hover:bg-main-purple/10]="boardService.selectedBoardIndex() !== $index"
+          [class.hover:text-main-purple]="boardService.selectedBoardIndex() !== $index"
+          [class.dark:hover:bg-white]="boardService.selectedBoardIndex() !== $index"
+          [class.dark:hover:text-main-purple]="boardService.selectedBoardIndex() !== $index"
+        >
+          <!-- Board SVG Icon -->
+          <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+            <path d="M0 2.889A2.889 2.889 0 0 1 2.889 0H13.11A2.889 2.889 0 0 1 16 2.889V13.11A2.888 2.888 0 0 1 13.111 16H2.89A2.889 2.889 0 0 1 0 13.111V2.89Zm1.333 5.333v4.889c0 .86.697 1.556 1.556 1.556h1.778V8.222H1.333Zm6.222 0v6.444h1.778V8.222H7.556Zm6.222 0h-3.556v6.444h2c.86 0 1.556-.697 1.556-1.556V8.222ZM1.333 2.889v4H5V1.333H2.889c-.86 0-1.556.697-1.556 1.556Zm6.222-1.556V6.89H11.11V1.333H7.556ZM14.667 2.89c0-.86-.697-1.556-1.556-1.556h-.667V6.89h2.223v-4Z" 
+              [attr.fill]="boardService.selectedBoardIndex() === $index ? '#FFFFFF' : '#828FA3'"
+              class="transition-colors duration-150"
+            />
+          </svg>
+          <span class="truncate text-base">{{ board.name }}</span>
+        </button>
+      }
+
+      <!-- Create New Board Button -->
+      <button 
+        (click)="onCreateBoardClick()"
+        class="w-full flex items-center gap-4 py-4 px-6 rounded-r-full font-bold text-main-purple hover:bg-main-purple/10 dark:hover:bg-white dark:hover:text-main-purple transition-all duration-150 text-left cursor-pointer"
+      >
+        <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+          <path d="M0 2.889A2.889 2.889 0 0 1 2.889 0H13.11A2.889 2.889 0 0 1 16 2.889V13.11A2.888 2.888 0 0 1 13.111 16H2.89A2.889 2.889 0 0 1 0 13.111V2.89Zm1.333 5.333v4.889c0 .86.697 1.556 1.556 1.556h1.778V8.222H1.333Zm6.222 0v6.444h1.778V8.222H7.556Zm6.222 0h-3.556v6.444h2c.86 0 1.556-.697 1.556-1.556V8.222ZM1.333 2.889v4H5V1.333H2.889c-.86 0-1.556.697-1.556 1.556Zm6.222-1.556V6.89H11.11V1.333H7.556ZM14.667 2.89c0-.86-.697-1.556-1.556-1.556h-.667V6.89h2.223v-4Z" 
+            fill="#635FC7"
+          />
+        </svg>
+        <span class="text-base">+ Create New Board</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Panel (Theme Toggle and Sidebar Hider) -->
+  <div class="p-6 space-y-4">
+    <!-- Theme Toggle Switch Card -->
+    <div class="flex items-center justify-center gap-6 py-4 bg-light-grey dark:bg-very-dark-grey rounded-lg transition-colors duration-150">
+      <!-- Light Theme Icon -->
+      <img src="assets/icon-light-theme.svg" alt="Light theme" class="w-5 h-5">
+      
+      <!-- Toggle Switch -->
+      <button 
+        (click)="themeService.toggleTheme()"
+        class="w-10 h-5 bg-main-purple rounded-full p-1 relative flex items-center cursor-pointer transition-colors duration-150 hover:bg-main-purple-hover"
+        aria-label="Toggle dark mode"
+      >
+        <div 
+          class="bg-white w-3.5 h-3.5 rounded-full absolute transition-all duration-200 shadow-sm"
+          [style.left]="themeService.isDarkMode() ? 'calc(100% - 18px)' : '4px'"
+        ></div>
+      </button>
+      
+      <!-- Dark Theme Icon -->
+      <img src="assets/icon-dark-theme.svg" alt="Dark theme" class="w-5 h-5">
+    </div>
+
+    <!-- Hide Sidebar Button -->
+    <button 
+      (click)="onHideSidebarClick()"
+      class="w-full flex items-center gap-4 py-3 text-medium-grey font-bold hover:bg-main-purple/10 dark:hover:bg-white dark:hover:text-main-purple hover:text-main-purple rounded-r-full transition-all duration-150 -ml-6 pl-12 text-left cursor-pointer"
+    >
+      <img src="assets/icon-hide-sidebar.svg" alt="Hide sidebar icon" class="w-4 h-4 shrink-0">
+      <span class="text-base">Hide Sidebar</span>
+    </button>
+  </div>
+</div>
