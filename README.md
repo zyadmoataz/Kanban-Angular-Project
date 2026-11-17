@@ -1,38 +1,44 @@
-# Frontend Mentor - Kanban Task Management Web App
+# Kanban Task Management Workspace (Angular 21)
 
-This is a completed solution to the [Kanban task management web app challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/kanban-task-management-web-app-wgQLt-HlbB). 
+[![Angular](https://img.shields.io/badge/Angular_21-DD0031?style=flat-square&logo=angular&logoColor=white)](https://angular.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Vercel](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://kanban-angular-project.vercel.app)
+
+Interactive multi-board **Kanban Task Management Application** built with **Angular 21**, **Angular Signals**, **Reactive Forms**, and **Tailwind CSS**.
+
+**Live Demo:** [https://kanban-angular-project.vercel.app](https://kanban-angular-project.vercel.app)
 
 ---
 
-##  Features & Solution Details
+## Core Engineering Highlights
 
-All requirements and bonus tasks have been completed using **Modern Angular (v21)** and **Tailwind CSS**, adhering to the simple architectural patterns of the course repository.
+- **Multi-Board & Task CRUD Architecture:** Full lifecycle management (Create, Read, Update, Delete) for project boards, columns, tasks, and nested subtasks.
+- **Native HTML5 Drag & Drop Engine:** Smooth card dragging across status columns and intra-column reordering without heavy third-party drag libraries.
+- **Reactive State Persistence (`Signals`):** Fine-grained state updates powered by Angular Signals (`signal`, `computed`, `effect`) with automatic synchronization to browser `localStorage`.
+- **Validated Reactive Forms:** Dynamic form arrays for multi-column board creation and multi-subtask task modals with real-time validation feedback.
+- **Subtask Progress Telemetry:** Instant subtask completion toggling inside the task detail modal with live column/card progress counters.
+- **Responsive Layout & Semantic Dark/Light Theme:** Collapsible desktop workspace sidebar, mobile slide-over drawer, and persistent dark/light theme toggle.
 
-### Features Completed:
-- **Responsive Layout**: Designed for optimal viewing across mobile, tablet, and desktop devices.
-- **Collapsible Sidebar**: Interactive drawer sidebar on mobile and collapsible sidebar on desktop.
-- **CRUD Operations**: Complete capability to create, read, update, and delete boards and tasks.
-- **Form Validations**: Built-in validators inside Reactive Forms for creating/editing tasks and boards.
-- **Subtasks Tracking**: Mark subtasks as complete from the details modal, updating the progress counters instantly.
-- **Theme Toggle**: Switch between Dark Mode and Light Mode with a simple visual toggle.
-- **Bonus — Drag & Drop**: Native HTML5 Drag and Drop API implemented to drag cards between columns **and** reorder them inside the same column.
-- **Bonus — State Persistence**: Automatic synchronization of the board state using a reactive Signal effect mapped to `localStorage`.
+---
 
+## Tech Stack
 
-##  Running the Project
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Angular 21 (Standalone Components), TypeScript |
+| **State Management** | Angular Signals (`signal`, `computed`, `effect`) + `localStorage` sync |
+| **Forms & Validation** | Angular Reactive Forms (`FormBuilder`, `FormArray`, custom validators) |
+| **Interactions** | Native HTML5 Drag and Drop API |
+| **Styling** | Tailwind CSS, Responsive Dark/Light Theme |
+| **Deployment** | Vercel |
 
-### 1. Install Dependencies
+---
+
+## Run Locally
+
 ```bash
 npm install
-```
-
-### 2. Run the Development Server
-```bash
-npm start
-```
-Open your browser and navigate to `http://localhost:4200/`.
-
-### 3. Production Build
-```bash
-npm run build
+npm start       # Starts local dev server at http://localhost:4200
+npm run build   # Builds optimized production bundle
 ```
