@@ -7,7 +7,7 @@
 
 Interactive multi-board **Kanban Task Management Application** built with **Angular 21**, **Angular Signals**, **Reactive Forms**, and **Tailwind CSS**.
 
-**Live Demo:** [https://kanban-angular-project.vercel.app](https://kanban-angular-project.vercel.app)
+**Live Demo:** [https://kanban-mangement.vercel.app](https://kanban-mangement.vercel.app)
 
 ---
 
