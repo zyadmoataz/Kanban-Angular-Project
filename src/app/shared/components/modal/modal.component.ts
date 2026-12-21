@@ -1,15 +1,9 @@
 import { Component, HostListener, output } from '@angular/core';
 
-// --- REUSABLE MODAL COMPONENT DETAILED MASTERCLASS ---
-// REACT EQUIVALENT: A reusable overlay component like Modal.jsx that renders a background backdrop and wraps child elements {children}.
-// WHY IT'S HERE: Serves as the central styling sheet container backdrop wrapper that overlays forms and dialog structures.
-// WHAT HAPPENS WITHOUT IT: Dynamic elements (like form builders or delete warning notices) would render scattered inline inside the HTML viewport.
-// ALTERNATIVE: Re-coding overlay backdrops and backdrop-blur styling containers 5 separate times inside individual files.
 @Component({
   selector: 'app-modal', // Custom HTML tag <app-modal>.
   standalone: true, // Local independent compilation enabled.
   imports: [], // Uses no other external submodules.
-  // Inline HTML template.
   template: `
     <!-- The semi-transparent black background (backdrop) -->
     <div 
@@ -37,29 +31,14 @@ import { Component, HostListener, output } from '@angular/core';
   `
 })
 export class ModalComponent {
-  // --- BUBBLING EMITTERS ---
-  // REACT EQUIVALENT: props.onClose()
-  // WHY IT'S HERE: output emitter signal to broadcast request to hide active modal back up to parent managers.
-  // WHAT HAPPENS WITHOUT IT: Parent cannot toggle visibility signals, freezing dialogs permanently open.
-  // ALTERNATIVE: Legacy @Output() close = new EventEmitter<void>(). Modern output() signal is cleaner.
   close = output<void>();
 
-  // REACT EQUIVALENT: const handleBackdropClick = () => props.onClose()
-  // WHY IT'S HERE: Triggered if user clicks the transparent black background.
-  // WHAT HAPPENS WITHOUT IT: Users will be forced to manually search for close buttons inside inputs to exit forms.
   onBackdropClick(event: MouseEvent) {
-    // WHY WE DO THIS: Bubbles close request upward.
     this.close.emit();
   }
 
-  // --- KEYBOARD ACCESSIBILITY (A11Y) ---
-  // REACT EQUIVALENT: useEffect(() => { document.addEventListener('keydown', handleEsc); return () => ... }, [])
-  // WHY IT'S HERE: Automatically hooks window key events and executes escapes.
-  // WHAT HAPPENS WITHOUT IT: Users cannot hit the "Escape" keyboard key to quickly dismiss dynamic dialogs.
-  // PROS: High usability compliance. CONS: Global window listener intercepts key events.
   @HostListener('document:keydown.escape')
   onEscapeKey() {
-    // WHY WE DO THIS: Fires exit call upward.
     this.close.emit();
   }
 }
