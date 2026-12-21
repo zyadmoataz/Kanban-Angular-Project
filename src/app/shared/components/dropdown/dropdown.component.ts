@@ -6,7 +6,6 @@ import { Component, signal, HostListener, ElementRef, inject, input, output } fr
   imports: [], // Uses no other external submodules in its inline markup.
   template: `
     <div class="relative inline-block text-left">
-      <!-- Dropdown Trigger Button (The 3 dots) -->
       <button 
         type="button" 
         (click)="toggleMenu($event)"
@@ -24,14 +23,12 @@ import { Component, signal, HostListener, ElementRef, inject, input, output } fr
         </svg>
       </button>
 
-      <!-- Dropdown Menu (Only renders if isOpen() is true) -->
       @if (isOpen()) {
         <div 
           class="absolute right-0 z-50 mt-2 w-48 rounded-lg shadow-lg border border-lines-light dark:border-lines-dark bg-white dark:bg-dark-grey focus:outline-none transition-all duration-150 transform origin-top-right py-2 px-1"
           role="menu"
           aria-orientation="vertical"
         >
-          <!-- Edit Option -->
           <button
             (click)="onEdit($event)"
             class="w-full text-left px-4 py-2 text-sm text-medium-grey hover:bg-light-grey dark:hover:bg-very-dark-grey hover:text-main-purple dark:hover:text-main-purple-hover rounded-md transition-colors font-medium"
@@ -40,7 +37,6 @@ import { Component, signal, HostListener, ElementRef, inject, input, output } fr
             {{ editText() }}
           </button>
           
-          <!-- Delete Option -->
           <button
             (click)="onDelete($event)"
             class="w-full text-left px-4 py-2 text-sm text-red hover:bg-red/10 dark:hover:bg-red/20 hover:text-red rounded-md transition-colors font-medium"
