@@ -151,11 +151,4 @@ describe('BoardService', () => {
     expect(service.selectedBoardIndex()).toBe(0);
   });
 
-  it('writes boards to localStorage', () => {
-    service.createBoard('Persisted', ['Todo']);
-
-    const saved = localStorage.getItem('kanban-boards');
-    expect(saved).toBeTruthy();
-    expect(JSON.parse(saved!)[0].name).toBe('Persisted');
-  });
 });

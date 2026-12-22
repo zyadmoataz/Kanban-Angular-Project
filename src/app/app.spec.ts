@@ -9,6 +9,17 @@ describe('App', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
+    // ThemeService asks the OS for its colour preference; jsdom has no matchMedia.
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
     TestBed.configureTestingModule({ imports: [App] });
   });
 
